@@ -1,0 +1,14 @@
+{
+  "name": "practical-calculators",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Small browser calculators for independent publishers and their readers",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  }
+}
