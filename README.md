@@ -8,7 +8,7 @@ Four small, free calculators you can use or embed in an article. Each starts wit
 
 | Calculator | Example you can try |
 | --- | --- |
-| [Round robin time](https://counterkits-free.vercel.app/round-robin-time) | How much time does a fourth court save for eight teams? |
+| [Round robin time](https://counterkits-free.vercel.app/round-robin-time) | How much time does a fourth court save for eight teams? For [rotating doubles](https://counterkits-free.vercel.app/round-robin-time#mixer), how many games does each person play in 90 minutes? |
 | [Home bakery pricing](https://counterkits-free.vercel.app/home-bakery-pricing) | What do you quote for 18 cookies when your recipe makes a dozen? |
 | [Print resolution](https://counterkits-free.vercel.app/print-resolution) | How many pixels do you trim for a 12 × 18 inch frame? |
 | [Craft fair break-even](https://counterkits-free.vercel.app/craft-fair-break-even) | How many $24 mugs cover a $120 day at a craft market? |
@@ -29,7 +29,7 @@ Anyone can include the hosted calculators for free. Pick a calculator above, cho
 
 The other embed paths end in `home-bakery-pricing`, `print-resolution` and `craft-fair-break-even`. If your site does not support iframes, use the public calculator links in the table.
 
-The calculator runs in the visitor’s browser. Entries stay local. It uses no analytics script, tracking cookie, account, URL storage or remote computation. Hosting still involves ordinary web requests. Share links always open a clean example. Each widget includes a link to Counterkits and one related tool. The linked tools have free features and optional paid upgrades.
+The calculator runs in the visitor’s browser. Entries stay local. It uses no analytics script, tracking cookie, account, URL storage or remote computation. Hosting still involves ordinary web requests. Share links always open a clean example in the selected format. The rotating doubles view counts complete rounds, including any waves needed when courts are limited. Its results match the rotating draw in [RallyLoom](https://rallyloom.vercel.app/?format=mixer&utm_source=github). Each widget includes a link to Counterkits and one related tool. The linked tools have free features and optional paid upgrades.
 
 ## Check the calculations
 

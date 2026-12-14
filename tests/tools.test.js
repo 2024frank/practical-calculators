@@ -70,3 +70,30 @@ test('public standalone and frame share the same logic and never transmit entrie
   assert.ok(header.value.includes("form-action 'none'"))
  }
 })
+
+test('rotating partners use full rounds, including waves on fewer courts',()=>{
+ const t=round.mixer
+ assert.equal(run(t).value,'3')
+ assert.deepEqual(run(t).pairs.map(p=>p[1]),['3','1 hr 27 min','3 min'])
+ assert.match(run(t).insight,/3 extra rounds/)
+ assert.equal(run(t,{courts:3}).value,'6')
+ assert.equal(run(t,{booked:86}).value,'2')
+ assert.equal(run(t,{booked:87}).value,'3')
+ assert.equal(run(t,{booked:30,gap:0,play:5}).value,'3')
+ assert.equal(run(t,{n:9}).value,'5–6')
+ assert.equal(run(t,{n:8,booked:12}).pairs[2][1],'0 min')
+ assert.throws(()=>run(t,{booked:26}),/needs 27 min/)
+ assert.match(run(t,{booked:87,n:4}).insight,/Full rotation/)
+ assert.throws(()=>run(t,{n:3}),/Players/)
+ assert.throws(()=>run(t,{booked:'1e3'}),/Booking/)
+ assert.throws(()=>run(t,{booked:0}),/Booking/)
+ assert.throws(()=>run(t,{booked:1441}),/Booking/)
+})
+test('every full rotating schedule has an equal number of games per person',()=>{
+ for(let n=4;n<=32;n++)for(let courts=1;courts<=16;courts++){
+  const complete=run(round.mixer,{n,courts,play:1,gap:0,booked:1440})
+  const full=n%4?n:n-1
+  assert.equal(complete.pairs[0][1],String(full))
+  assert.equal(complete.value,String(full*(n-n%4)/n))
+ }
+})

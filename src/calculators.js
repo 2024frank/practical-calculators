@@ -8,12 +8,42 @@ const minutes=t=>[Math.floor(t/60)?Math.floor(t/60)+' hr':'',t%60?t%60+' min':''
 const field=(id,label,start,min,max,step=1,unit='')=>({id,label,start,min,max,step,unit})
 const cost=(id,label,x,max=10000)=>field(id,label,x,0,max,0.01,'$')
 const positive=(id,label,x,max=10000)=>field(id,label,x,1,max)
+// Same round boundaries as RallyLoom. A short booking only includes
+// complete rounds so that rest counts stay within one of each other.
+const mixer={
+ fields:[field('n','Players',12,4,32),positive('courts','Courts',2,16),positive('play','Match (min)',12,180),field('gap','Changeover (min)',3,0,60),positive('booked','Booking (min)',90,1440)],
+ solve({n,courts,play,gap,booked}){
+  const matches=Math.floor(n/4)
+  const limit=n%4===0?n-1:n
+  const slots=Math.floor((booked+gap)/(play+gap))
+  const waves=c=>Math.ceil(matches/c)
+  const fit=c=>Math.min(limit,Math.floor(slots/waves(c)))
+  const rounds=fit(courts)
+  const courtTime=k=>k*waves(courts)*(play+gap)-gap
+  if(!rounds)throw Error('One full round needs '+minutes(courtTime(1))+'. Allow more time or shorten the games.')
+  const each=4*matches*rounds/n
+  const low=Math.floor(each),high=Math.ceil(each)
+  const extra=fit(courts+1)-rounds
+  const elapsed=courtTime(rounds)
+  let insight
+  if(rounds===limit)insight='Full rotation complete. Everyone plays with a new partner each game.'
+  else if(extra)insight='One more court gives you '+count(extra,'extra round')+'.'
+  else insight='Allow '+minutes(courtTime(rounds+1)-booked)+' more for another full round.'
+  return {label:'Games per player',value:low===high?String(low):low+'–'+high,
+   pairs:[['Rounds',String(rounds)],['Court time',minutes(elapsed)],['Spare',minutes(booked-elapsed)||'0 min']],insight}
+ },
+ example:'Twelve players on two courts',
+ story:'A 90-minute booking has room for six 12-minute time slots and five 3-minute changes. Each full round needs three doubles games. With two courts that takes two waves, so everyone plays three times in 87 minutes. With three courts, everyone plays six times.',
+ how:'Use one court per group of four. Finish all games in the round before changing partners. If the group size leaves one to three players out, they take turns resting. A range shows the fewest and most games anyone plays.',
+ caveat:'Enter available playing time after warmups and breaks. No changeover is charged after the last game. Stop after one rotation with no repeat partners. That allows one fewer round than players when everyone plays each round, or one round per player when some sit out.',
+ next:'Schedule rotating doubles',cta:'In RallyLoom, add your players and enter the round count shown here. Print the schedule free. The optional $9 kit adds scorecards, court sheets and an editable backup.'
+}
 export const calculators=[
  {
-  id:'round-robin-time',kind:'sport',theme:'aqua',audience:'Clubs & coaches',title:'Round robin time calculator',short:'Court time',
+  id:'round-robin-time',mixer,kind:'sport',theme:'aqua',audience:'Clubs & coaches',title:'Round robin time calculator',short:'Court time',
   question:'How long should we book the courts?',
-  intro:'Compare court counts before reserving a venue for singles or fixed doubles teams. See the full playing time, including changeovers.',
-  fields:[field('n','Players or teams',8,3,32),positive('courts','Courts',3,16),positive('play','Match minutes',12,180),field('gap','Changeover minutes',3,0,60)],
+  intro:'Time a full draw for singles or fixed teams. For rotating doubles, see how many games each player can fit into your booking, including changeovers.',
+  fields:[field('n','Players or teams',8,3,32),positive('courts','Courts',3,16),positive('play','Match (min)',12,180),field('gap','Changeover (min)',3,0,60)],
   solve({n,courts,play,gap}){
    const rounds=n-1+n%2,concurrent=Math.floor(n/2),slots=rounds*Math.ceil(concurrent/courts)
    const t=slots*play+(slots-1)*gap

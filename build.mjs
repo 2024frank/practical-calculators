@@ -30,11 +30,15 @@ const publisherInfo=`<section id="for-publishers" class="publish"><div><span cla
 const homeContent=`<main><section class="hero"><div><span class="kicker">Free calculators</span><h1>Work it <em>out.</em></h1></div><p>Plan a tournament, quote a batch of cookies or size a print. Get an answer you can check and share.</p></section>
 <section id="calculators" aria-label="Calculators">${cards(calculators)}</section>
 ${publisherInfo}</main>`
+function fields(settings,other=false){
+ return `<fieldset class="fields"${other?' data-mixer hidden disabled':''}>${settings.fields.map(f=>`<label${f.id==='booked'?' class="booking"':''}>${escape(f.label)}<span class="input">${f.unit==='$'?'<span>$</span>':''}<input name="${f.id}" type="number" inputmode="${f.step===1?'numeric':'decimal'}" min="${f.min}" max="${f.max}" step="${f.step}" required value="${f.start}">${f.unit==='%'?'<span>%</span>':''}</span></label>`).join('')}</fieldset>`
+}
 function widget(t,embed){
  const initial=solve(t,example(t))
  return `<article class="widget" data-tool="${t.id}">
  <div class="widget-head">${illus(t.kind)}<${embed?'h1':'h2'}>${t.title}</${embed?'h1':'h2'}></div>
- <form autocomplete="off"><div class="fields">${t.fields.map(f=>`<label>${escape(f.label)}<span class="input">${f.unit==='$'?'<span>$</span>':''}<input name="${f.id}" type="number" inputmode="${f.step===1?'numeric':'decimal'}" min="${f.min}" max="${f.max}" step="${f.step}" required value="${f.start}">${f.unit==='%'?'<span>%</span>':''}</span></label>`).join('')}</div>
+ <form autocomplete="off">${t.mixer?`<div class="formats" role="group" aria-label="Court format" hidden><button type="button" data-format="fixed" aria-pressed="true">Fixed draw</button><button type="button" data-format="mixer" aria-pressed="false">Rotating doubles</button></div>`:''}
+ ${fields(t)}${t.mixer?fields(t.mixer,true):''}
  <div class="reset"><small>${t.kind==='bake'||t.kind==='market'?'USD · ':''}Updates as you type</small><button type="reset">Reset example</button></div></form>
  <noscript>These are example results. Enable JavaScript to calculate with your own numbers.</noscript>
  <div class="result" aria-live="polite">
@@ -42,7 +46,7 @@ function widget(t,embed){
   <dl>${initial.pairs.map(([label,value])=>`<div><dt>${label}</dt><dd data-answer>${value}</dd></div>`).join('')}</dl>
   <p class="hint">${initial.insight}</p></div><p class="warn" id="warn" hidden></p>
  </div>
- ${embed?`<div class="attribution"><a target="_blank" rel="noopener noreferrer" href="${host}/${t.id}">By Counterkits</a><a target="_blank" rel="noopener noreferrer" href="https://${t.target}.vercel.app/?utm_source=embed">${t.next} ↗</a></div>`:''}
+ ${embed?`<div class="attribution"><a target="_blank" rel="noopener noreferrer" href="${host}/${t.id}">By Counterkits</a><a data-tool-link target="_blank" rel="noopener noreferrer" href="https://${t.target}.vercel.app/?utm_source=embed">${t.next} ↗</a></div>`:''}
  </article>`
 }
 function code(t){
@@ -56,8 +60,8 @@ function expanded(t){
   <div class="jump"><a href="#math">See the math</a><a href="#embed">Embed this calculator</a></div></section>
   ${widget(t,false)}
   <section class="next"><h2>${t.next} with ${t.app}</h2><p>${t.cta}</p>
-    <a class="pill" href="https://${t.target}.vercel.app/?utm_source=resource" rel="noreferrer">Try ${t.app} ${arrow}</a></section></div>
-  <div class="info-grid"><section class="example" id="math"><h2>${t.example}</h2><p>${t.story}</p><h3>How it works</h3><p>${t.how}</p><p>${t.caveat}</p></section>
+    <a data-tool-link class="pill" href="https://${t.target}.vercel.app/?utm_source=resource" rel="noreferrer">Try ${t.app} ${arrow}</a></section></div>
+  <div class="info-grid"><section class="example" id="math"><h2>${t.example}</h2><p>${t.story}</p><h3>How it works</h3><p>${t.how}</p><p>${t.caveat}</p>${t.mixer?`<noscript><h3>Rotating doubles</h3><p>${t.mixer.story}</p><p>${t.mixer.how}</p></noscript>`:''}</section>
   <section class="embed" id="embed"><h2>Add it to your website</h2><p>Paste this into a custom HTML block that supports iframes. The example is always the starting point. Your numbers stay private.</p>
     <label for="snippet">Embed code</label><textarea rows="5" id="snippet" readonly>${escape(code(t))}</textarea><div class="copyrow"><button type="button" class="pill" data-copy="snippet">Copy code</button><span id="snippet-note" role="status"></span></div>
     <label for="link">Share this calculator</label><input id="link" value="${host}/${t.id}" readonly><div class="copyrow"><button type="button" data-copy="link">Copy link</button><span id="link-note" role="status"></span></div>
